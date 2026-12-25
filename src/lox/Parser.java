@@ -390,6 +390,10 @@ class Parser {
             } else if (match(DOT)) {
                 Token name = consume(IDENTIFIER, "Expect property name after '.'.");
                 expr = new Expr.Get(expr, name);
+            } else if (match(LEFT_BRACKET)) {
+                Expr index = expression();
+                consume(RIGHT_BRACKET, "Expect ']' after index.");
+                expr = new Expr.IndexAccess(expr, index);
             } else {
                 break;
             }
@@ -406,6 +410,10 @@ class Parser {
 
         if (match(NUMBER, STRING)) {
             return new Expr.Literal(previous().literal);
+        }
+
+        if (match(LEFT_BRACKET)) {
+            return listLiteral();
         }
 
         if (match(SUPER)) {
@@ -428,6 +436,17 @@ class Parser {
         }
 
         throw error(peek(), "Expect expression.");
+    }
+
+    private Expr listLiteral() {
+        List<Expr> values = new ArrayList<>();
+        if (!check(RIGHT_BRACKET)) {
+            do {
+                values.add(expression());
+            } while (match(COMMA));
+        }
+        consume(RIGHT_BRACKET, "Expect ']' after list literal.");
+        return new Expr.Literal(values);
     }
 
     private boolean match(TokenType... types) {

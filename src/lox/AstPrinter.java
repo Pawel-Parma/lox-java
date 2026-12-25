@@ -168,4 +168,9 @@ class AstPrinter implements Expr.Visitor<String>, Stmt.Visitor<String> {
     public String visitContinueStmt(@NotNull Stmt.Continue stmt) {
         return "continue;";
     }
+
+    @Override
+    public String visitIndexAccessExpr(@NotNull Expr.IndexAccess expr) {
+        return "[" + print(expr.index) + "]";
+    }
 }

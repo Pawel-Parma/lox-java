@@ -283,6 +283,13 @@ class Resolver implements Expr.Visitor<Void>, Stmt.Visitor<Void> {
     }
 
     @Override
+    public Void visitIndexAccessExpr(Expr.IndexAccess expr) {
+        resolve(expr.obj);
+        resolve(expr.index);
+        return null;
+    }
+
+    @Override
     public Void visitLogicalExpr(Expr.Logical expr) {
         resolve(expr.left);
         resolve(expr.right);

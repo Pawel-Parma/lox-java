@@ -16,22 +16,13 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
     Interpreter currentInterpreter = this;
     Environment environment = globals;
     final Map<Expr, Integer> locals = new HashMap<>();
+    final static StdLib stdLib = new StdLib();
 
     Interpreter(ModuleInfo moduleInfo) {
         this.moduleInfo = moduleInfo;
 
-        globals.define("clock", new LoxCallable() {
-            @Override
-            public int arity() { return 0; }
-
-            @Override
-            public Object call(Interpreter interpreter, List<Object> arguments) {
-                return (double)System.currentTimeMillis() / 1000.0;
-            }
-
-            @Override
-            public String toString() { return "<native fn>"; }
-        });
+        stdLib.defineStdLib();
+        globals.define("std", stdLib);
     }
 
     void interpret(List<Stmt> statements) {
@@ -314,9 +305,11 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
         } else if (object instanceof LoxModule module) {
             currentInterpreter = module.interpreter;
             return module.get(expr.name);
+        } else if (object instanceof StdLib std) {
+            return std.get(expr.name);
         }
 
-        throw new RuntimeError(expr.name, "Only instances and imports have properties.");
+        throw new RuntimeError(expr.name, "Only instances and modules have properties.");
     }
 
     @Override
@@ -327,6 +320,19 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
     @Override
     public Object visitLiteralExpr(Expr.Literal expr) {
         return expr.value;
+    }
+
+    @Override
+    public Object visitIndexAccessExpr(Expr.IndexAccess expr) {
+        Object obj = evaluate(expr.obj);
+        Object index = evaluate(expr.index);
+
+        if (obj instanceof ArrayList arrayList) {
+            return evaluate((Expr)arrayList.get((int)(double)index));
+        } else {
+            // TODO:
+        }
+        return null;
     }
 
     @Override
@@ -354,9 +360,11 @@ public class Interpreter implements Expr.Visitor<Object>, Stmt.Visitor<Void> {
             Object value = evaluate(expr.value);
             module.set(expr.name, value);
             return value;
+        } else if (object instanceof StdLib std) {
+            std.set(expr.name, evaluate(expr.value));
         }
 
-        throw new RuntimeError(expr.name, "Only instances have fields.");
+        throw new RuntimeError(expr.name, "Only instances and modules have fields.");
     }
 
     @Override

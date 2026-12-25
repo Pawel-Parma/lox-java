@@ -11,7 +11,7 @@ class LoxModule(
     private val name: Token,
 ) {
     private val info = ModuleInfo(name.literal.toString())
-    @JvmField val interpreter: Interpreter = Interpreter(info)
+    @JvmField val interpreter = Interpreter(info)
 
     fun init() {
         val bytes: ByteArray?

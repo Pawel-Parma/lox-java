@@ -1,7 +1,7 @@
 package lox.tool_gen
 
-import lox.token.Token
 import lox.token.TokenType
+import lox.token.Token
 
 
 abstract class Stmt {
